@@ -1,0 +1,65 @@
+// Real Berlin U-Bahn stations, colours taken from reference photos.
+// Wall bands are listed bottom→top in metres above the track bed.
+export const STATIONS = [
+  {
+    id: 'rosenthaler',
+    name: 'Rosenthaler Platz',
+    line: 'U8', lineColor: '#2a5aa8', dest: ['Wittenau', 'Leinestraße'],
+    blurb: 'Grenander, 1930. Orange tiles. A sealed “ghost station” under East Berlin until the end of 1989.',
+    tile: { w: 0.25, h: 0.25, gloss: 0.18 },
+    bands: [
+      { to: 1.55, color: '#3b3c3e', tile: { w: 0.24, h: 0.12 } },
+      { to: 3.95, color: '#e88a2c' },
+    ],
+    column: '#e88a2c', ceiling: '#e6e2d6', floor: '#6d6d6b', lamp: 'dome',
+    sign: { style: 'plate' }, frame: { color: '#202020', radius: 0 },
+    profile: 'gross',
+  },
+  {
+    id: 'heine',
+    name: 'Heinrich-Heine-Straße',
+    line: 'U8', lineColor: '#2a5aa8', dest: ['Wittenau', 'Leinestraße'],
+    blurb: 'Grenander, 1928. Dusty-pink tiles. Sat right on the Wall until 1990.',
+    tile: { w: 0.25, h: 0.25, gloss: 0.22 },
+    bands: [
+      { to: 1.5, color: '#3a2a27', tile: { w: 0.24, h: 0.12 } },
+      { to: 1.62, color: '#2a201e', tile: { w: 0.25, h: 0.12 } },
+      { to: 3.95, color: '#d2b9ae' },
+    ],
+    column: '#d6c2b8', columnBase: '#3a2a27', ceiling: '#ddd6c8', floor: '#5f5f5d', lamp: 'dome',
+    sign: { style: 'plate' }, frame: { color: '#4a3a34', radius: 0 },
+    profile: 'gross',
+  },
+  {
+    id: 'hermannplatz',
+    name: 'Hermannplatz',
+    line: 'U8', lineColor: '#2a5aa8', dest: ['Wittenau', 'Leinestraße'],
+    blurb: 'Grenander, 1927. Grey tiles with yellow borders, yellow columns.',
+    tile: { w: 0.3, h: 0.3, gloss: 0.12 },
+    bands: [
+      { to: 1.45, color: '#555a5c', tile: { w: 0.25, h: 0.12 } },
+      { to: 1.75, color: '#efb312', tile: { w: 0.3, h: 0.3 } },
+      { to: 3.55, color: '#c6cdd0' },
+      { to: 3.9, color: '#efb312' },
+    ],
+    column: '#efb312', ceiling: '#d9d6cf', floor: '#5a5a58', lamp: 'dome',
+    sign: { style: 'framed', frame: '#efb312' }, frame: { color: '#151515', radius: 0 },
+    profile: 'gross',
+  },
+  {
+    id: 'fehrbelliner',
+    name: 'Fehrbelliner Platz',
+    line: 'U7', lineColor: '#3aa0d8', dest: ['Rathaus Spandau', 'Rudow'],
+    blurb: 'Rümmler, 1971. Pop art: yellow panels, orange band, purple frames.',
+    tile: { w: 0.36, h: 3.0, gloss: 0.25 },
+    bands: [
+      { to: 0.9, color: '#6a6458', tile: { w: 0.36, h: 0.9 } },
+      { to: 2.25, color: '#f0c23a', tile: { w: 0.36, h: 1.35 } },
+      { to: 3.35, color: '#e0702e', tile: { w: 0.36, h: 1.1 } },
+      { to: 3.95, color: '#f0c23a', tile: { w: 0.36, h: 0.6 } },
+    ],
+    column: '#efece4', ceiling: '#ece8de', floor: '#b8b2a6', lamp: 'panel',
+    sign: { style: 'ruemmler', frame: '#7b4f9e' }, frame: { color: '#7b4f9e', radius: 0.18 },
+    profile: 'gross',
+  },
+];

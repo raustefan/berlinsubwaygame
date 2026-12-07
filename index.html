@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kleister & Gleis</title>
+<link rel="icon" href="/assets/icon.svg">
+<style>
+  :root { --yellow: #f0d722; --ink: #111; --paper: #f4f1e8; --danger: #e8341c; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color: var(--paper); font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  canvas { display: block; }
+  [hidden] { display: none !important; }
+
+  #menu, #overlay, #loading { position: fixed; inset: 0; display: grid; place-items: center; background: radial-gradient(ellipse at 50% 30%, #2a241a 0%, #050505 75%); z-index: 10; padding: 24px; overflow: auto; }
+  #overlay { background: rgba(0,0,0,0.72); }
+  .card { max-width: 920px; width: 100%; }
+  h1 { font-size: clamp(40px, 7vw, 84px); margin: 0; letter-spacing: -0.02em; line-height: 0.95; }
+  h1 span { background: var(--yellow); color: var(--ink); padding: 0 0.15em; }
+  .kicker { text-transform: uppercase; letter-spacing: 0.2em; font-size: 12px; color: var(--yellow); margin-bottom: 14px; }
+  .intro { color: #cfc9b8; max-width: 640px; line-height: 1.5; }
+  #stations { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin: 24px 0; }
+  .station { all: unset; cursor: pointer; display: grid; grid-template-columns: 54px 1fr; gap: 14px; padding: 14px; background: #161512; border: 1px solid #333; border-radius: 6px; transition: border-color .15s, transform .15s; }
+  .station:hover, .station:focus-visible { border-color: var(--yellow); transform: translateY(-2px); }
+  .station b { font-size: 18px; }
+  .station p { margin: 6px 0 0; font-size: 13px; color: #a9a392; line-height: 1.4; }
+  .swatch { display: flex; flex-direction: column-reverse; height: 76px; border-radius: 3px; overflow: hidden; }
+  .swatch i { display: block; }
+  .line { display: inline-block; color: #fff; font-weight: 700; font-size: 13px; padding: 2px 6px; border-radius: 2px; }
+  .keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 6px 18px; font-size: 13px; color: #cfc9b8; }
+  kbd { display: inline-block; min-width: 22px; text-align: center; padding: 1px 5px; border: 1px solid #555; border-bottom-width: 3px; border-radius: 4px; font-family: inherit; font-size: 12px; color: #fff; margin-right: 4px; }
+  .steps { counter-reset: s; list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; }
+  .steps li { counter-increment: s; background: #161512; padding: 10px 12px; border-left: 3px solid var(--yellow); font-size: 13px; color: #cfc9b8; }
+  .steps li::before { content: counter(s) ". "; color: var(--yellow); font-weight: 700; }
+
+  #overlay .card { max-width: 460px; background: #121110; border: 1px solid #333; border-radius: 8px; padding: 28px; }
+  #overlay h2 { margin: 0 0 8px; font-size: 32px; }
+  #overlay table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 14px; }
+  #overlay td { padding: 5px 0; border-bottom: 1px solid #2a2a2a; } #overlay td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  .buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+  .buttons button { font: inherit; font-weight: 700; padding: 10px 16px; border-radius: 4px; border: 0; background: var(--yellow); color: var(--ink); cursor: pointer; }
+  .buttons button + button { background: #333; color: #fff; }
+
+  #hud { position: fixed; inset: 0; pointer-events: none; z-index: 5; text-shadow: 0 1px 2px rgba(0,0,0,0.8); }
+  #top { position: absolute; top: 14px; left: 16px; right: 16px; display: flex; gap: 14px; align-items: center; font-size: 14px; }
+  #top .grow { flex: 1; }
+  #money { background: var(--yellow); color: var(--ink); font-weight: 700; padding: 3px 8px; border-radius: 3px; text-shadow: none; font-variant-numeric: tabular-nums; }
+  #objective { position: absolute; top: 48px; left: 16px; font-size: 14px; line-height: 1.45; background: rgba(0,0,0,0.45); padding: 8px 12px; border-radius: 4px; }
+  #cross { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: rgba(255,255,255,0.6); }
+  #cross.on { background: var(--yellow); box-shadow: 0 0 0 4px rgba(240,215,34,0.25); }
+  #prompt { position: absolute; left: 50%; top: 58%; transform: translateX(-50%); font-weight: 700; color: var(--yellow); }
+  #msg { position: absolute; left: 50%; top: 64%; transform: translateX(-50%); background: rgba(0,0,0,0.6); padding: 6px 12px; border-radius: 4px; opacity: 0; transition: opacity .2s; font-size: 14px; }
+  #msg.show { opacity: 1; }
+  #sub { position: absolute; left: 50%; bottom: 120px; transform: translateX(-50%); text-align: center; max-width: min(720px, 90vw); opacity: 0; transition: opacity .2s; }
+  #sub.show { opacity: 1; }
+  #sub .de { font-size: 22px; font-weight: 700; }
+  #sub .en { font-size: 14px; color: #ccc; margin-top: 2px; }
+  #sub.urgent .de { color: #ff5a3c; font-size: 28px; }
+  #tools { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; gap: 6px; align-items: flex-end; }
+  .tool { width: 92px; padding: 8px 6px; background: rgba(0,0,0,0.55); border: 1px solid #444; border-radius: 4px; font-size: 12px; text-align: center; }
+  .tool.on { border-color: var(--yellow); color: var(--yellow); }
+  .tool kbd { display: block; margin: 0 auto 4px; width: 22px; }
+  #load { width: 92px; height: 6px; background: #333; border-radius: 3px; overflow: hidden; margin-top: 4px; } #load i { display: block; height: 100%; background: #e9e4d2; }
+  #sheet { position: absolute; right: 16px; top: 48px; background: rgba(0,0,0,0.55); padding: 10px; border-radius: 4px; display: none; text-align: center; font-size: 12px; }
+  #sheet.show { display: block; }
+  #sheet canvas { display: block; margin: 4px auto; border: 1px solid #555; }
+  #flash { position: fixed; inset: 0; pointer-events: none; }
+  #flash.red { animation: red 1.4s forwards; }
+  @keyframes red { 0% { background: rgba(255,255,255,0.9); } 15% { background: rgba(160,0,0,0.7); } 100% { background: rgba(20,0,0,0.85); } }
+</style>
+</head>
+<body>
+<div id="menu">
+  <div class="card">
+    <div class="kicker">Berlin · 1994 · U-Bahn poster crew</div>
+    <h1>Kleister <span>&</span> Gleis</h1>
+    <p class="intro">You glue the big ad posters on the wall behind the tracks. The trains keep running the whole time. Your lookout watches from the platform. When the yelling starts, you get off the track.</p>
+    <ol class="steps">
+      <li>Scrape the old poster off the wall <kbd>1</kbd></li>
+      <li>Brush on wallpaper paste <kbd>2</kbd>, <kbd>R</kbd> = dip in bucket</li>
+      <li>Hang the numbered sheets in the right spot <kbd>3</kbd></li>
+      <li>Brush out the air bubbles <kbd>4</kbd></li>
+    </ol>
+    <div id="stations"></div>
+    <div class="keys">
+      <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk, <kbd>Shift</kbd> run</span>
+      <span><kbd>Space</kbd> jump over the third rail</span>
+      <span><kbd>E</kbd> climb onto the platform</span>
+      <span><kbd>Mouse</kbd> hold to work, <kbd>Esc</kbd> pause</span>
+    </div>
+  </div>
+</div>
+<div id="loading" hidden><div class="kicker">Heading down to the station…</div></div>
+<div id="overlay" hidden><div class="card"><h2></h2><div class="body"></div><div class="buttons"></div></div></div>
+<div id="hud" hidden>
+  <div id="top"><span id="clock"></span><span class="grow"></span><span id="money">0 DM</span></div>
+  <div id="objective"></div>
+  <div id="cross"></div>
+  <div id="prompt"></div>
+  <div id="msg"></div>
+  <div id="sheet"><div>Layout plan</div><canvas id="plan"></canvas><div>Next sheet</div><canvas id="piece"></canvas><div id="sheet-label"></div></div>
+  <div id="sub"><div class="de"></div><div class="en"></div></div>
+  <div id="tools">
+    <div class="tool"><kbd>1</kbd>Scraper</div>
+    <div class="tool"><kbd>2</kbd>Paste brush<div id="load"><i></i></div></div>
+    <div class="tool"><kbd>3</kbd>Poster sheet</div>
+    <div class="tool"><kbd>4</kbd>Smoothing brush</div>
+  </div>
+</div>
+<div id="flash"></div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
